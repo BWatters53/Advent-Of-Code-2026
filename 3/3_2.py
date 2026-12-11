@@ -25,7 +25,7 @@ def readFile(filename):
 
 def findNumSquares(forest):
     forestData, forestWidth = readFile(forest)
-    squareSet = set()
+    squareSet = {}
     print(forestData)
 
     for squareWidth in range(1, forestWidth-1):
@@ -34,11 +34,15 @@ def findNumSquares(forest):
             tempSet = {mainCoordinate}
             for secondaryCoordinate in forestData:
                 flag = True
-                print("-=-==-=-=-==-=-")
+                flagFailCounter = 0
+                #print("-=-==-=-=-==-=-")
                 for comparisonCoordinate in tempSet:
-                    print(secondaryCoordinate, comparisonCoordinate)
+                    #print(secondaryCoordinate, comparisonCoordinate)
                     if not (abs(secondaryCoordinate[0] - comparisonCoordinate[0])+ abs(secondaryCoordinate[1] - comparisonCoordinate[1])) == squareWidth:
-                        flag = False
+                        if flagFailCounter == 0:
+                            flagFailCounter += 1
+                        else:
+                            flag = False
                 if flag:
                     tempSet.add(secondaryCoordinate)
                 print(tempSet)
