@@ -8,11 +8,7 @@ class Task_4_1{
     public static void main(String[] args){
         //File myFile = new File("4.txt");
         int totalInstructions = 0;
-        //System.out.println(calculateMinInstructionSize("oryoryory"));
-        Pattern p1 = new Pattern("ben");
-        Pattern p2 = new Pattern("benn");
-
-        System.out.println(p1.equals(p2));
+        System.out.println(calculateMinInstructionSize("oryoryo"));
         /*
         try{
             Scanner scanner = new Scanner(myFile);
@@ -36,24 +32,33 @@ class Task_4_1{
         boolean foundFlag = false;
 
         while (!foundFlag){
-            String patternCode = data.substring(0,patternLength);
-            String nextPattern = data.substring(patternLength,patternLength*2);
+            //System.out.println(patternLength);
+            Pattern patternCode = new Pattern(data.substring(0,patternLength));
+            Pattern nextPattern = new Pattern(data.substring(patternLength,patternLength*2));
             int lower = patternLength; // The value at the start of the next pattern
             //System.out.println(patternCode + " " + nextPattern);
-            while ( (patternCode.equals(nextPattern)) && (lower < dataLength) ){
-                System.out.println(patternCode + " " + patternLength);
 
+            while ( (patternCode.equals(nextPattern)) && (lower < dataLength) ){
                 lower += patternLength;
                 if (lower >= dataLength){
                     foundFlag = true;
                 }
                 else{
-                    nextPattern = data.substring(lower, lower+patternLength);
+                    if (lower+patternLength < dataLength){
+                        nextPattern.changePattern(data.substring(lower, lower+patternLength));
+                    }
+                    else{
+                        nextPattern.changePattern(data.substring(lower, dataLength));
+                    }
                 }
             }
 
             if (!foundFlag){
                 patternLength++;
+            }
+            else{
+                System.out.println(patternLength);
+                minInstructionSize = patternLength;
             }
 
         }
@@ -73,12 +78,16 @@ class Pattern{
 
     public boolean equals(Pattern otherPattern){
         // Pad Patterns To Be The Same Length //
+        //System.out.println("    "+this.length+" "+otherPattern.length());
+        //System.out.println("    "+this.data+" "+otherPattern.data());
         while (this.length > otherPattern.length()){
             otherPattern.pad();
+            System.out.println(1);
         }
 
         while (this.length < otherPattern.length()){
             this.pad();
+            System.out.println(2);
         }
 
         // Compare Each Character In Turn //
@@ -103,5 +112,10 @@ class Pattern{
 
     public int length(){
         return this.length;
+    }
+
+    public void changePattern(String data){
+        this.data = data;
+        this.length = data.length();
     }
 }
