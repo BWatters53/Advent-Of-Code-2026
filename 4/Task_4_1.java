@@ -6,10 +6,9 @@ import java.util.Scanner;
 class Task_4_1{
 
     public static void main(String[] args){
-        //File myFile = new File("4.txt");
+        File myFile = new File("4.txt");
         int totalInstructions = 0;
-        System.out.println(calculateMinInstructionSize("???????"));
-        /*
+        
         try{
             Scanner scanner = new Scanner(myFile);
             while (scanner.hasNextLine()){
@@ -21,7 +20,7 @@ class Task_4_1{
         }
         catch (FileNotFoundException e){
             System.out.println("This File could not be found.");
-        }*/
+        }
     }
 
     private static int calculateMinInstructionSize(String data){
@@ -34,7 +33,6 @@ class Task_4_1{
         Pattern nextPattern;
 
         while (!foundFlag && (patternLength < dataLength) ){
-            //System.out.println(patternLength);
             patternCode = new Pattern(data.substring(0,patternLength));
             if (patternLength * 2 < dataLength){
                 nextPattern = new Pattern(data.substring(patternLength, patternLength*2));
@@ -43,7 +41,6 @@ class Task_4_1{
                 nextPattern = new Pattern(data.substring(patternLength, dataLength));
             }
             int lower = patternLength; // The value at the start of the next pattern
-            //System.out.println(patternCode + " " + nextPattern);
 
             while ( (patternCode.equals(nextPattern)) && (lower < dataLength) ){
                 lower += patternLength;
@@ -64,7 +61,6 @@ class Task_4_1{
                 patternLength++;
             }
             else{
-                //System.out.println(patternLength);
                 minInstructionSize = patternLength;
             }
 
@@ -85,16 +81,12 @@ class Pattern{
 
     public boolean equals(Pattern otherPattern){
         // Pad Patterns To Be The Same Length //
-        //System.out.println("    "+this.length+" "+otherPattern.length());
-        //System.out.println("    "+this.data+" "+otherPattern.data());
         while (this.length > otherPattern.length()){
             otherPattern.pad();
-            //System.out.println(1);
         }
 
         while (this.length < otherPattern.length()){
             this.pad();
-            //System.out.println(2);
         }
 
         // Compare Each Character In Turn //
