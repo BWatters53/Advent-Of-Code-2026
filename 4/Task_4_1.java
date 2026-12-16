@@ -8,7 +8,7 @@ class Task_4_1{
     public static void main(String[] args){
         //File myFile = new File("4.txt");
         int totalInstructions = 0;
-        System.out.println(calculateMinInstructionSize("oryoryo"));
+        System.out.println(calculateMinInstructionSize("???????"));
         /*
         try{
             Scanner scanner = new Scanner(myFile);
@@ -30,11 +30,18 @@ class Task_4_1{
         int minInstructionSize = dataLength; // If No Pattern, Then This Is True
         int patternLength = 1;
         boolean foundFlag = false;
+        Pattern patternCode;
+        Pattern nextPattern;
 
-        while (!foundFlag){
+        while (!foundFlag && (patternLength < dataLength) ){
             //System.out.println(patternLength);
-            Pattern patternCode = new Pattern(data.substring(0,patternLength));
-            Pattern nextPattern = new Pattern(data.substring(patternLength,patternLength*2));
+            patternCode = new Pattern(data.substring(0,patternLength));
+            if (patternLength * 2 < dataLength){
+                nextPattern = new Pattern(data.substring(patternLength, patternLength*2));
+            }
+            else{
+                nextPattern = new Pattern(data.substring(patternLength, dataLength));
+            }
             int lower = patternLength; // The value at the start of the next pattern
             //System.out.println(patternCode + " " + nextPattern);
 
@@ -57,7 +64,7 @@ class Task_4_1{
                 patternLength++;
             }
             else{
-                System.out.println(patternLength);
+                //System.out.println(patternLength);
                 minInstructionSize = patternLength;
             }
 
@@ -82,18 +89,21 @@ class Pattern{
         //System.out.println("    "+this.data+" "+otherPattern.data());
         while (this.length > otherPattern.length()){
             otherPattern.pad();
-            System.out.println(1);
+            //System.out.println(1);
         }
 
         while (this.length < otherPattern.length()){
             this.pad();
-            System.out.println(2);
+            //System.out.println(2);
         }
 
         // Compare Each Character In Turn //
         for (int i = 0; i < this.length; i++){
             if ( !( (this.data.charAt(i) == otherPattern.data().charAt(i)) || (this.data.charAt(i) == '?' || otherPattern.data().charAt(i) == '?') ) ){
                 return false;
+            }
+            if (this.data.charAt(i) == '?'){
+                this.data = this.data.substring(0,i) + otherPattern.data().charAt(i) + this.data.substring(i+1,this.length);
             }
         }
 
