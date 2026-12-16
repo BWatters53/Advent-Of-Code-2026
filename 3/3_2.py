@@ -1,56 +1,43 @@
 def readFile(filename):
     data = []
-    coordinateData = []
+    dataHeight = 0
+    dataWidth = 0
 
     file = open(filename, "r")
     for line in file.readlines():
         data.append(line.strip())
+        dataHeight += 1
     file.close()
 
-    data = [
-        ".#....",
-        "....#",
-        ".....",
-        "#....",
-        "...#."
-    ]
-    forestWidth = len(data[0])
-    for i in range(len(data)):
-        for j in range(len(data[i])):
-            if data[i][j] == "#":
-                coordinateData.append((i,j))
+    dataWidth = len(data[0])
+    '''data = ["#..#..#",
+            ".......",
+            ".......",
+            "#..#..#",
+            ".......",
+            ".......",
+            "#..#..#"
+            ]
+    dataWidth = 7
+    dataHeight = 7'''
 
-    return coordinateData, forestWidth
+    return data, dataWidth, dataHeight
 
 
 def findNumSquares(forest):
-    forestData, forestWidth = readFile(forest)
-    squareSet = {}
-    print(forestData)
+    forestData, forestWidth, forestHeight = readFile(forest)
+    total = 0
 
-    for squareWidth in range(1, forestWidth-1):
-        #print(squareWidth)
-        for mainCoordinate in forestData:
-            tempSet = {mainCoordinate}
-            for secondaryCoordinate in forestData:
-                flag = True
-                flagFailCounter = 0
-                #print("-=-==-=-=-==-=-")
-                for comparisonCoordinate in tempSet:
-                    #print(secondaryCoordinate, comparisonCoordinate)
-                    if not (abs(secondaryCoordinate[0] - comparisonCoordinate[0])+ abs(secondaryCoordinate[1] - comparisonCoordinate[1])) == squareWidth:
-                        if flagFailCounter == 0:
-                            flagFailCounter += 1
-                        else:
-                            flag = False
-                if flag:
-                    tempSet.add(secondaryCoordinate)
-                print(tempSet)
-            if len(tempSet) == 4:
-                squareSet.add(tempSet)
+    #print(forestData)
+    for squareWidth in range(1,forestWidth):
+        for turnFactor in range(0,squareWidth):
+            for x in range(forestWidth-squareWidth):
+                for y in range(forestHeight-squareWidth):
+                    if forestData[x+turnFactor][y] == "#" and forestData[x+squareWidth][y+turnFactor] == "#" and forestData[x+squareWidth-turnFactor][y+squareWidth] == "#" and forestData[x][y+squareWidth-turnFactor] == "#":
+                        total += 1
+                        #print("("+str(x)+","+str(y)+"): "+str(turnFactor)+", "+str(squareWidth))
 
-    return len(squareSet)
-                
+    return "Total Number Of Squares: " + str(total)
 
 
                
