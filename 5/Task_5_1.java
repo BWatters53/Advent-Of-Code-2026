@@ -1,5 +1,7 @@
 import java.lang.Character;
 import java.lang.Integer;
+import java.util.Set;
+import java.util.HashSet;
 
 class Task_5_1{
     
@@ -16,7 +18,7 @@ class Task_5_1{
 class Microwave{
     private Command[] COMMANDS = new Command[6];
 
-    private int runningTotal = 0;
+    private Set<String> valuesFound = new HashSet<>();
 
     public Microwave(){
         COMMANDS[0] = new Command("[A]", 0, 1);
@@ -28,6 +30,8 @@ class Microwave{
     }
 
     public int simulateThreeCommands(){
+        int total = 0;
+
         for (int i=0; i<6; i++){
             for (int j=0; j<6; j++){
                 for (int k=0; k<6; k++){
@@ -36,8 +40,12 @@ class Microwave{
                 }
             }
         }
+        
+        for (String element : valuesFound){
+            total += Integer.parseInt(element);
+        }
 
-        return runningTotal;
+        return total;
     }
 
     public void runCommands(int[] commands){
@@ -49,7 +57,7 @@ class Microwave{
                     currentReading = findOutput(i, commands[0], "0");
                     currentReading = findOutput(j, commands[1], currentReading);
                     currentReading = findOutput(k, commands[2], currentReading);
-                    runningTotal += Integer.parseInt(currentReading);
+                    valuesFound.add(currentReading);
                 }
             }
         }
