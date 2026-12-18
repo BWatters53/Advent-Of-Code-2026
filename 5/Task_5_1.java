@@ -1,5 +1,6 @@
 import java.util.Scanner;
 import java.lang.Character;
+import java.lang.Integer;
 
 class Task_5_1{
     public static void main(String[] args){
@@ -63,27 +64,70 @@ class Task_5_1{
     }
 
     public static String appendValue(String currentValue, int value){
-        return "";
+        String returnValue = "";
+
+        if (currentValue.equals("0")){
+            returnValue += value;
+        }
+        else {
+            returnValue = currentValue + value;
+        }
+
+        return returnValue;
     }
 
     public static String multiplyBy(String currentValue, int value){
-        return "";
+        String returnValue = "";
+        int multipliedValue = Integer.parseInt(currentValue) * value;
+
+        returnValue += multipliedValue;
+
+        return returnValue;
     }
 
     public static String divideBy(String currentValue, int value){
-        return "";
+        String returnValue = "";
+        int dividedValue = (int) (Integer.parseInt(currentValue) / value);
+
+        returnValue += dividedValue;
+
+        return returnValue;
     }
     
     public static String replaceInstances(String currentValue, int num1, int num2){
-        return "";
+        String returnValue = currentValue;
+        char char1 = (char) num1;
+        char char2 = (char) num2;
+
+        for (int i=0; i<currentValue.length(); i++){
+            if (currentValue.charAt(i) == char1){
+                returnValue = returnValue.substring(0,i) + char2 + returnValue.substring(i+1,returnValue.length()); 
+            }
+        }
+        
+        return returnValue;
     }
     
     public static String convertToOctal(String currentValue){
-        return "";
+        String returnValue = "";
+
+        int currentValueInt = Integer.parseInt(currentValue);
+        returnValue = Integer.toOctalString(currentValueInt);
+
+        return returnValue;
     }
     
     public static String backspace(String currentValue){
-        return "";
+        String returnValue = "";
+
+        if (currentValue.length() == 1){
+            returnValue = "0";
+        }
+        else {
+            returnValue = currentValue.substring(0,currentValue.length()-1);
+        }
+
+        return returnValue;
     }
 
 }
