@@ -2,57 +2,86 @@ import java.util.Scanner;
 import java.lang.Character;
 import java.lang.Integer;
 
+import java.util.HashSet;
+import java.util.Set;
+
 class Task_5_1{
+    
     public static void main(String[] args){
         // Variable Init //
+        Microwave microwave = new Microwave();
+        int result = microwave.simulateThreeCommands();
+
+        System.out.println("Number Of Possiblilities With Three Commands: "+result);
+    }
+
+}
+
+class Microwave{
+    private Command[] COMMANDS = new Command[6];
+
+    Set<String> valuesFound = new HashSet<>();
+
+    public Microwave(){
+        COMMANDS[0] = new Command("[A]", 0, 1);
+        COMMANDS[1] = new Command("[*A]", 1, 1);
+        COMMANDS[2] = new Command("[/A]", 2, 1);
+        COMMANDS[3] = new Command("[A->B]", 3, 2);
+        COMMANDS[4] = new Command("[oct]", 4, 0);
+        COMMANDS[5] = new Command("[bksp]", 5, 0);
+    }
+
+    public int simulateThreeCommands(){
+        for (int i=0; i<6; i++){
+            for (int j=0; j<6; j++){
+                for (int k=0; k<6; k++){
+                    int[] commands = {i,j,k};
+                    runCommands(commands);
+                }
+            }
+        }
+
+        return valuesFound.size();
+    }
+
+    public void runCommands(int[] commands){
         String currentReading = "0";
-        int counter = 0;
-        String buttonPressed = "";
-        int[] command;
-        Scanner scanner = new Scanner(System.in);
 
-        do{
-            System.out.print("Microwave Reading: ["+currentReading+"]\nPress A Button: ");
-            buttonPressed = scanner.next();
-            command = parseString(buttonPressed);
+        for (int i=0; i < Math.pow(10,COMMANDS[commands[0]].getNumParams()); i++){
+            for (int j=0; j < Math.pow(10,COMMANDS[commands[1]].getNumParams()); j++){
+                for (int k=0; k < Math.pow(10,COMMANDS[commands[2]].getNumParams()); k++){
+                    currentReading = findOutput(i, commands[0], "0");
+                    currentReading = findOutput(j, commands[1], currentReading);
+                    currentReading = findOutput(k, commands[2], currentReading);
+                }
+            }
 
-            if (command[0] == 0){
-                System.out.println("Please Press A Valid Button");
-            } else {
-                //System.out.println(command[1]);
-                currentReading = switch (command[1]){
-                    case 0 -> appendValue(currentReading, command[2]);
-                    case 1 -> multiplyBy(currentReading, command[2]);
-                    case 2 -> divideBy(currentReading, command[2]);
-                    case 3 -> replaceInstances(currentReading, command[2], command[3]);
+        }
+    }
+
+    public String findOutput(int n, int commandNum, String currentReading){
+        int num1 = n%10;
+        int num2 = (int) n/10;
+        String outputReading = switch (commandNum){
+                    case 0 -> appendValue(currentReading, num1);
+                    case 1 -> multiplyBy(currentReading, num1);
+                    case 2 -> divideBy(currentReading, num1);
+                    case 3 -> replaceInstances(currentReading, num1, num2);
                     case 4 -> convertToOctal(currentReading);
                     case 5 -> backspace(currentReading);
                     default -> "error";
                 };
-                counter++;
-            }
-        } while (counter < 3);
-        System.out.println("Microwave Reading: ["+currentReading+"]");
-
-        scanner.close();
+        return outputReading;
     }
 
-    public static int[] parseString(String buttonString){
+    public int[] parseString(String buttonString){
         // Variable Init //
-        Command[] commands = new Command[6];
-        commands[0] = new Command("[A]", 0);
-        commands[1] = new Command("[*A]", 1);
-        commands[2] = new Command("[/A]", 2);
-        commands[3] = new Command("[A->B]", 3);
-        commands[4] = new Command("[oct]", 4);
-        commands[5] = new Command("[bksp]", 5);
-
-        Command buttonCommand = new Command(buttonString, -1);
+        Command buttonCommand = new Command(buttonString, -1, -1);
 
         int[] operands;
         int[] command = {0,0,0,0}; // {Valid?, ID, num1, num2}
 
-        for (Command c : commands){
+        for (Command c : COMMANDS){
             if (c.equals(buttonCommand)){
                 operands = buttonCommand.extractOperands();
                 command[0] = 1;
@@ -64,7 +93,7 @@ class Task_5_1{
         return command;
     }
 
-    public static String appendValue(String currentValue, int value){
+    public String appendValue(String currentValue, int value){
         String returnValue = "";
         //System.out.println("current: "+currentValue+ "    value: "+value);
 
@@ -80,7 +109,7 @@ class Task_5_1{
         return returnValue;
     }
 
-    public static String multiplyBy(String currentValue, int value){
+    public String multiplyBy(String currentValue, int value){
         String returnValue = "";
         int multipliedValue = Integer.parseInt(currentValue) * value;
 
@@ -89,7 +118,7 @@ class Task_5_1{
         return returnValue;
     }
 
-    public static String divideBy(String currentValue, int value){
+    public String divideBy(String currentValue, int value){
         String returnValue = "";
         int dividedValue = (int) (Integer.parseInt(currentValue) / value);
 
@@ -98,7 +127,7 @@ class Task_5_1{
         return returnValue;
     }
     
-    public static String replaceInstances(String currentValue, int num1, int num2){
+    public String replaceInstances(String currentValue, int num1, int num2){
         String returnValue = currentValue;
         char char1 = (char) num1;
         char char2 = (char) num2;
@@ -112,7 +141,7 @@ class Task_5_1{
         return returnValue;
     }
     
-    public static String convertToOctal(String currentValue){
+    public String convertToOctal(String currentValue){
         String returnValue = "";
 
         int currentValueInt = Integer.parseInt(currentValue);
@@ -121,7 +150,7 @@ class Task_5_1{
         return returnValue;
     }
     
-    public static String backspace(String currentValue){
+    public String backspace(String currentValue){
         String returnValue = "";
 
         if (currentValue.length() == 1){
@@ -133,17 +162,18 @@ class Task_5_1{
 
         return returnValue;
     }
-
 }
 
 class Command{
 
     private String commandString;
     private int commandID;
+    private int numParams;
 
-    public Command(String command, int id){
+    public Command(String command, int id, int numParams){
         this.commandString = command;
         this.commandID = id;
+        this.numParams = numParams;
     }
 
     public String String(){
@@ -152,6 +182,10 @@ class Command{
 
     public int getID(){
         return this.commandID;
+    }
+
+    public int getNumParams(){
+        return this.numParams;
     }
 
     public boolean equals(Command otherCommand){
