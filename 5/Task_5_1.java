@@ -1,9 +1,5 @@
-import java.util.Scanner;
 import java.lang.Character;
 import java.lang.Integer;
-
-import java.util.HashSet;
-import java.util.Set;
 
 class Task_5_1{
     
@@ -20,7 +16,7 @@ class Task_5_1{
 class Microwave{
     private Command[] COMMANDS = new Command[6];
 
-    Set<String> valuesFound = new HashSet<>();
+    private int runningTotal = 0;
 
     public Microwave(){
         COMMANDS[0] = new Command("[A]", 0, 1);
@@ -41,7 +37,7 @@ class Microwave{
             }
         }
 
-        return valuesFound.size();
+        return runningTotal;
     }
 
     public void runCommands(int[] commands){
@@ -53,9 +49,9 @@ class Microwave{
                     currentReading = findOutput(i, commands[0], "0");
                     currentReading = findOutput(j, commands[1], currentReading);
                     currentReading = findOutput(k, commands[2], currentReading);
+                    runningTotal += Integer.parseInt(currentReading);
                 }
             }
-
         }
     }
 
@@ -74,36 +70,13 @@ class Microwave{
         return outputReading;
     }
 
-    public int[] parseString(String buttonString){
-        // Variable Init //
-        Command buttonCommand = new Command(buttonString, -1, -1);
-
-        int[] operands;
-        int[] command = {0,0,0,0}; // {Valid?, ID, num1, num2}
-
-        for (Command c : COMMANDS){
-            if (c.equals(buttonCommand)){
-                operands = buttonCommand.extractOperands();
-                command[0] = 1;
-                command[1] = c.getID();
-                command[2] = operands[0];
-                command[3] = operands[1];
-            }
-        }
-        return command;
-    }
-
     public String appendValue(String currentValue, int value){
         String returnValue = "";
-        //System.out.println("current: "+currentValue+ "    value: "+value);
-
         if (currentValue.equals("0")){
             returnValue = Integer.toString(value);
-            //System.out.println(1+" "+returnValue);
         }
         else {
             returnValue = currentValue + value;
-            //System.out.println(2);
         }
 
         return returnValue;
@@ -120,6 +93,10 @@ class Microwave{
 
     public String divideBy(String currentValue, int value){
         String returnValue = "";
+        if (value == 0){
+            value = 1; // Ignore Division By Zero
+        }
+
         int dividedValue = (int) (Integer.parseInt(currentValue) / value);
 
         returnValue += dividedValue;
@@ -218,11 +195,9 @@ class Command{
             char currentChar = this.commandString.charAt(i);
             if (Character.isDigit(currentChar)){
                 operands[topPointer] = Integer.parseInt(String.valueOf(currentChar));
-                //System.out.println("hmm:" + currentChar);
                 topPointer++;
             }
         }
-        //System.out.println("hmmmmmm" + operands[0] + " " + operands[1]);
         return operands;
     }
 }
