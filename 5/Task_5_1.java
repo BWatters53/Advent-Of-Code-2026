@@ -12,13 +12,14 @@ class Task_5_1{
         Scanner scanner = new Scanner(System.in);
 
         do{
-            System.out.print("Microwave Reading: ["+currentReading+"]\nPress A Button");
+            System.out.print("Microwave Reading: ["+currentReading+"]\nPress A Button: ");
             buttonPressed = scanner.next();
             command = parseString(buttonPressed);
 
             if (command[0] == 0){
                 System.out.println("Please Press A Valid Button");
             } else {
+                //System.out.println(command[1]);
                 currentReading = switch (command[1]){
                     case 0 -> appendValue(currentReading, command[2]);
                     case 1 -> multiplyBy(currentReading, command[2]);
@@ -31,7 +32,7 @@ class Task_5_1{
                 counter++;
             }
         } while (counter < 3);
-
+        System.out.println("Microwave Reading: ["+currentReading+"]");
 
         scanner.close();
     }
@@ -65,12 +66,15 @@ class Task_5_1{
 
     public static String appendValue(String currentValue, int value){
         String returnValue = "";
+        //System.out.println("current: "+currentValue+ "    value: "+value);
 
         if (currentValue.equals("0")){
-            returnValue += value;
+            returnValue = Integer.toString(value);
+            //System.out.println(1+" "+returnValue);
         }
         else {
             returnValue = currentValue + value;
+            //System.out.println(2);
         }
 
         return returnValue;
@@ -179,11 +183,12 @@ class Command{
         for (int i=0; i < this.commandString.length(); i++){
             char currentChar = this.commandString.charAt(i);
             if (Character.isDigit(currentChar)){
-                operands[topPointer] = currentChar;
+                operands[topPointer] = Integer.parseInt(String.valueOf(currentChar));
+                //System.out.println("hmm:" + currentChar);
                 topPointer++;
             }
         }
-
+        //System.out.println("hmmmmmm" + operands[0] + " " + operands[1]);
         return operands;
     }
 }
