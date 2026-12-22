@@ -2,6 +2,9 @@ import java.lang.Character;
 import java.lang.Integer;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.Scanner;
+import java.io.File;
+import java.io.FileNotFoundException;
 
 class Task_5_1{
     
@@ -18,15 +21,38 @@ class Task_5_1{
 class Microwave{
     private Command[] COMMANDS = new Command[6];
 
+    private String[] AVAILABLECOMMANDS;
+
+    private int availableCommandLength = 0;
+
     private Set<String> valuesFound = new HashSet<>();
 
     public Microwave(){
+        // Define Command "Types" //
         COMMANDS[0] = new Command("[A]", 0, 1);
         COMMANDS[1] = new Command("[*A]", 1, 1);
         COMMANDS[2] = new Command("[/A]", 2, 1);
         COMMANDS[3] = new Command("[A->B]", 3, 2);
         COMMANDS[4] = new Command("[oct]", 4, 0);
         COMMANDS[5] = new Command("[bksp]", 5, 0);
+
+        // Get The Commands We Have Available //
+        String[] data = readFile("5.txt");
+        System.out.println(data[0]);
+        String currentCommand = "";
+        String commandList = data[0];
+        for (int character = 0; character < data[0].length(); character++){
+            char c = commandList.charAt(character);
+            if (c == '['){
+                currentCommand = "[";
+            } else {
+                currentCommand += c;
+
+            } 
+            if (c == ']'){
+                availableCommandLength++;
+            }
+        }
     }
 
     public int simulateThreeCommands(){
@@ -42,6 +68,7 @@ class Microwave{
         }
         
         for (String element : valuesFound){
+            //System.out.println(element);
             total += Integer.parseInt(element);
         }
 
@@ -52,8 +79,11 @@ class Microwave{
         String currentReading = "0";
 
         for (int i=0; i < Math.pow(10,COMMANDS[commands[0]].getNumParams()); i++){
+            //System.out.println(commands[0] + "," + i);
             for (int j=0; j < Math.pow(10,COMMANDS[commands[1]].getNumParams()); j++){
+                //System.out.println(commands[1] + "," + j);
                 for (int k=0; k < Math.pow(10,COMMANDS[commands[2]].getNumParams()); k++){
+                    //System.out.println(commands[2] + "," + k);
                     currentReading = findOutput(i, commands[0], "0");
                     currentReading = findOutput(j, commands[1], currentReading);
                     currentReading = findOutput(k, commands[2], currentReading);
@@ -146,6 +176,28 @@ class Microwave{
         }
 
         return returnValue;
+    }
+
+    public String[] readFile(String path){
+        File myFile = new File(path);
+        String[] data = new String[(int) myFile.length()];
+
+        try{
+            Scanner scanner = new Scanner(myFile);
+            int i = 0;
+            while (scanner.hasNextLine()){
+                String item = scanner.nextLine();
+                data[i] = item;
+                i++;
+            }
+
+            scanner.close();
+            return data;
+        } catch (FileNotFoundException e){
+            System.err.println("The File, "+path+" was not found.");
+            String[] errorReturn = {"error"};
+            return errorReturn;
+        }
     }
 }
 
