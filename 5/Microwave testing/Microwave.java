@@ -100,8 +100,9 @@ class Microwave{
     
     public static String replaceInstances(String currentValue, int num1, int num2){
         String returnValue = currentValue;
-        char char1 = (char) num1;
-        char char2 = (char) num2;
+        char char1 = Character.forDigit(num1, 10);
+        char char2 = Character.forDigit(num2, 10);
+
 
         for (int i=0; i<currentValue.length(); i++){
             if (currentValue.charAt(i) == char1){

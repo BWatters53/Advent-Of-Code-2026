@@ -21,7 +21,9 @@ class Task_5_1{
 class Microwave{
     private Command[] COMMANDS = new Command[6];
 
-    private String[] AVAILABLECOMMANDS;
+    private String[] stringCommands;
+
+    private int[][] AVAILABLECOMMANDS;
 
     private int availableCommandLength = 0;
 
@@ -35,34 +37,50 @@ class Microwave{
         COMMANDS[3] = new Command("[A->B]", 3, 2);
         COMMANDS[4] = new Command("[oct]", 4, 0);
         COMMANDS[5] = new Command("[bksp]", 5, 0);
-
-        // Get The Commands We Have Available //
-        String[] data = readFile("5.txt");
-        System.out.println(data[0]);
-        String currentCommand = "";
-        String commandList = data[0];
-        for (int character = 0; character < data[0].length(); character++){
-            char c = commandList.charAt(character);
-            if (c == '['){
-                currentCommand = "[";
-            } else {
-                currentCommand += c;
-
-            } 
-            if (c == ']'){
-                availableCommandLength++;
-            }
+        
+        stringCommands = readCommands(); // Collect All Available Commands
+        /*for (String command : stringCommands){
+            System.out.println(command);
+        }*/
+        // Parse All Commands
+        AVAILABLECOMMANDS = new int[availableCommandLength][4];
+        for (int i = 0; i < availableCommandLength; i++){
+            AVAILABLECOMMANDS[i] = parseString(stringCommands[i]);
         }
     }
 
+    public int[] parseString(String buttonString){
+        // Variable Init //
+        Command buttonCommand = new Command(buttonString, -1, -1);
+
+        int[] operands;
+        int[] command = {0,0,0,0}; // {Valid?, ID, num1, num2}
+
+        for (Command c : COMMANDS){
+            if (c.equals(buttonCommand)){
+                operands = buttonCommand.extractOperands();
+                command[0] = 1;
+                command[1] = c.getID();
+                command[2] = operands[0];
+                command[3] = operands[1];
+            }
+        }
+        return command;
+    }
+
     public int simulateThreeCommands(){
+        // Variable Init //
+        String currentReading;
         int total = 0;
 
-        for (int i=0; i<6; i++){
-            for (int j=0; j<6; j++){
-                for (int k=0; k<6; k++){
-                    int[] commands = {i,j,k};
-                    runCommands(commands);
+        
+        for (int i = 0; i < availableCommandLength; i++){
+            for (int j = 0; j < availableCommandLength; j++){
+                for (int k = 0; k < availableCommandLength; k++){
+                    currentReading = findOutput(i, "0");
+                    currentReading = findOutput(j, currentReading);
+                    currentReading = findOutput(k, currentReading);
+                    valuesFound.add(currentReading);
                 }
             }
         }
@@ -75,37 +93,23 @@ class Microwave{
         return total;
     }
 
-    public void runCommands(int[] commands){
-        String currentReading = "0";
+    public String findOutput(int commandNum, String currentReading){
+        int[] command = AVAILABLECOMMANDS[commandNum];
 
-        for (int i=0; i < Math.pow(10,COMMANDS[commands[0]].getNumParams()); i++){
-            //System.out.println(commands[0] + "," + i);
-            for (int j=0; j < Math.pow(10,COMMANDS[commands[1]].getNumParams()); j++){
-                //System.out.println(commands[1] + "," + j);
-                for (int k=0; k < Math.pow(10,COMMANDS[commands[2]].getNumParams()); k++){
-                    //System.out.println(commands[2] + "," + k);
-                    currentReading = findOutput(i, commands[0], "0");
-                    currentReading = findOutput(j, commands[1], currentReading);
-                    currentReading = findOutput(k, commands[2], currentReading);
-                    valuesFound.add(currentReading);
-                }
-            }
-        }
-    }
-
-    public String findOutput(int n, int commandNum, String currentReading){
-        int num1 = n%10;
-        int num2 = (int) n/10;
-        String outputReading = switch (commandNum){
-                    case 0 -> appendValue(currentReading, num1);
-                    case 1 -> multiplyBy(currentReading, num1);
-                    case 2 -> divideBy(currentReading, num1);
-                    case 3 -> replaceInstances(currentReading, num1, num2);
+        String outputReading = switch (command[1]){
+                    case 0 -> appendValue(currentReading, command[2]);
+                    case 1 -> multiplyBy(currentReading, command[2]);
+                    case 2 -> divideBy(currentReading, command[2]);
+                    case 3 -> replaceInstances(currentReading, command[2], command[3]);
                     case 4 -> convertToOctal(currentReading);
                     case 5 -> backspace(currentReading);
                     default -> "error";
                 };
-        return outputReading;
+        if (outputReading.length() <= 4){
+            return outputReading;
+        } else {
+            return "fail";
+        }
     }
 
     public String appendValue(String currentValue, int value){
@@ -144,8 +148,9 @@ class Microwave{
     
     public String replaceInstances(String currentValue, int num1, int num2){
         String returnValue = currentValue;
-        char char1 = (char) num1;
-        char char2 = (char) num2;
+        char char1 = Character.forDigit(num1, 10);
+        char char2 = Character.forDigit(num2, 10);
+
 
         for (int i=0; i<currentValue.length(); i++){
             if (currentValue.charAt(i) == char1){
@@ -198,6 +203,40 @@ class Microwave{
             String[] errorReturn = {"error"};
             return errorReturn;
         }
+    }
+
+    public String[] readCommands(){
+        // Variable Init //
+        String[] data = readFile("5.txt");
+        //System.out.println(data[0]);
+        String currentCommand = "";
+        String commandList = data[0];
+        String[] commands;
+        int commandTop = 0;
+
+        // Determine Number Of Commands //
+        for (int character = 0; character < data[0].length(); character++){
+            if (commandList.charAt(character) == '['){
+                availableCommandLength++;
+            } 
+        }
+        commands = new String[availableCommandLength];
+
+        for (int character = 0; character < data[0].length(); character++){
+            char c = commandList.charAt(character);
+            if (c == '['){
+                currentCommand = "[";
+            } else {
+                currentCommand += c;
+
+            } 
+            if (c == ']'){
+                commands[commandTop] = currentCommand;
+                commandTop++;
+            }
+        }
+
+        return commands;
     }
 }
 
